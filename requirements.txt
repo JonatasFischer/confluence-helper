@@ -1,0 +1,8 @@
+selenium
+langchain
+langchain-community
+langchain-openai
+langchain-core
+pydantic
+sqlalchemy
+python-dotenv
