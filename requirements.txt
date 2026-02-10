@@ -1,8 +1,9 @@
 selenium
 langchain
 langchain-community
-langchain-openai
+langchain-aws
 langchain-core
+boto3
 pydantic
 sqlalchemy
 python-dotenv

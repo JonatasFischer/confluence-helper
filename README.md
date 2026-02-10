@@ -1,13 +1,13 @@
-# Confluence Knowledge Harvester
+# Confluence Knowledge Harvester (AWS Bedrock Edition)
 
-This tool extracts, analyzes, and structures knowledge from Confluence using Selenium (via Remote Debugging) and LLM processing.
+This tool extracts, analyzes, and structures knowledge from Confluence using Selenium (via Remote Debugging) and AWS Bedrock (Claude 3 Haiku).
 
 ## Prerequisites
 
 1.  **Python 3.10+**
 2.  **Microsoft Edge**
 3.  **msedgedriver** (compatible with your Edge version) in your system PATH.
-4.  **OpenAI API Key**
+4.  **AWS Credentials** with access to Bedrock and the `anthropic.claude-3-haiku-20240307-v1:0` model.
 
 ## Installation
 
@@ -16,10 +16,14 @@ This tool extracts, analyzes, and structures knowledge from Confluence using Sel
     ```bash
     pip install -r requirements.txt
     ```
-3.  Create a `.env` file with your OpenAI API key:
-    ```env
-    OPENAI_API_KEY=sk-your-key-here
-    ```
+3.  Configure AWS Credentials:
+    *   **Option A:** Set environment variables in a `.env` file or export them:
+        ```env
+        AWS_ACCESS_KEY_ID=AKIA...
+        AWS_SECRET_ACCESS_KEY=wJal...
+        AWS_DEFAULT_REGION=us-east-1
+        ```
+    *   **Option B:** Use `aws configure` to set up your `~/.aws/credentials` file.
 
 ## Execution Instructions
 
@@ -57,11 +61,6 @@ python main.py "https://your-confluence-domain.com/wiki/spaces/SPACE/pages/12345
 **Optional Arguments:**
 *   `--depth`: Maximum recursion depth (default: 3).
 *   `--port`: Edge remote debugging port (default: 9222).
-
-Example:
-```bash
-python main.py "https://confluence.example.com/start" --depth 2
-```
 
 ## Output
 

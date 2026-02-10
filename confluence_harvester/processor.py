@@ -1,6 +1,6 @@
 import os
 from typing import Optional
-from langchain_openai import ChatOpenAI
+from langchain_aws import ChatBedrock
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import PydanticOutputParser
 from pydantic import ValidationError
@@ -9,17 +9,27 @@ from .models import PageAnalysis
 
 class ContentProcessor:
     """
-    Handles interaction with the LLM to process and classify content.
+    Handles interaction with the LLM (AWS Bedrock / Claude 3 Haiku) to process and classify content.
     """
 
-    def __init__(self, model_name: str = "gpt-3.5-turbo"):
-        api_key = os.getenv("OPENAI_API_KEY")
-        if not api_key:
-            # For the purpose of this exercise, we assume the user will provide it.
-            # In a real scenario, we might raise an error or warn.
-            pass
+    def __init__(self, model_id: str = "anthropic.claude-3-haiku-20240307-v1:0", region_name: str = "us-east-1"):
+        """
+        Initializes the Bedrock client.
+        Credentials (AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY) and Region (AWS_DEFAULT_REGION)
+        should be set in environment variables or ~/.aws/credentials.
+        """
 
-        self.llm = ChatOpenAI(model=model_name, temperature=0, openai_api_key=api_key)
+        # Initialize ChatBedrock
+        # model_kwargs are specific to the model provider (Anthropic in this case)
+        self.llm = ChatBedrock(
+            model_id=model_id,
+            region_name=region_name,
+            model_kwargs={
+                "temperature": 0.0,
+                "max_tokens": 4096  # Claude supports larger output
+            }
+        )
+
         self.parser = PydanticOutputParser(pydantic_object=PageAnalysis)
 
         self.prompt = ChatPromptTemplate.from_template(
@@ -44,8 +54,9 @@ class ContentProcessor:
         Processes the raw text using LLM to generate structured data.
         """
         # Truncate content to avoid token limits and reduce cost
-        # Approx 4 chars per token. 8000 chars is roughly 2000 tokens.
-        truncated_text = text[:8000]
+        # Claude 3 Haiku has a 200k context window, but we still truncate to save costs/time.
+        # Increased limit slightly as Haiku is cheaper/faster.
+        truncated_text = text[:15000]
 
         if not truncated_text.strip():
             return None
@@ -61,6 +72,8 @@ class ContentProcessor:
             response = self.llm.invoke(_input)
 
             # Parse Output
+            # Note: Sometimes models output extra text before/after JSON.
+            # PydanticOutputParser usually handles this, or we might need a JsonOutputParser.
             return self.parser.parse(response.content)
 
         except ValidationError as e:
